@@ -3,7 +3,8 @@ import {
     Text,
     StyleSheet,
     Image,
-    Platform
+    Platform,
+    Pressable
 } from 'react-native';
 
 
@@ -57,7 +58,11 @@ export default function ProCard({
     type,
     likes,
     ambition,
-    hobbies
+    hobbies,
+    relationship,
+    hasWaved,
+    onView,
+    onWave
 }) {
     const { borderColor, emoji } = getTypeDetails(type);
 
@@ -95,6 +100,28 @@ export default function ProCard({
                 <Text style={styles.detailLabel}>Hobbies</Text>
                 <Text style={styles.detailText}>{hobbies.join(", ")}</Text>
               </View>
+              {relationship && (
+                <View style={styles.actions}>
+                  <Pressable
+                    style={styles.viewButton}
+                    onPress={onView}
+                    accessibilityRole="button"
+                    accessibilityLabel={`View ${name}'s profile`}
+                  >
+                    <Text style={styles.viewButtonText}>View profile</Text>
+                  </Pressable>
+                  <Pressable
+                    style={[styles.waveButton, hasWaved && styles.wavedButton]}
+                    onPress={onWave}
+                    accessibilityRole="button"
+                    accessibilityLabel={hasWaved ? `Remove wave to ${name}` : `Wave to ${name}`}
+                  >
+                    <Text style={[styles.waveButtonText, hasWaved && styles.wavedButtonText]}>
+                      {hasWaved ? "Wave sent" : "Wave"}
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
            </View>
         </View>
     );
@@ -203,4 +230,45 @@ const styles = StyleSheet.create({
       backgroundColor: "#EDF2F7",
       marginVertical: 12
     },
+    actions: {
+      flexDirection: "row",
+      gap: 8,
+      marginTop: 16
+    },
+    viewButton: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 44,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: "#CBD5E1",
+      backgroundColor: "#FFFFFF"
+    },
+    viewButtonText: {
+      color: "#334155",
+      fontSize: 15,
+      fontWeight: "800"
+    },
+    waveButton: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 44,
+      borderRadius: 12,
+      backgroundColor: "#2563EB"
+    },
+    wavedButton: {
+      backgroundColor: "#DCFCE7",
+      borderWidth: 1,
+      borderColor: "#86EFAC"
+    },
+    waveButtonText: {
+      color: "#FFFFFF",
+      fontSize: 15,
+      fontWeight: "800"
+    },
+    wavedButtonText: {
+      color: "#166534"
+    }
   });

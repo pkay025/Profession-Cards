@@ -1,12 +1,14 @@
-# Profession Cards
+# Family Network
 
-Profession Cards is a cross-platform Expo and React Native app that displays a collection of personality cards. Each card includes a profile photo, personality type, like count, ambition, and hobbies.
+Family Network is a cross-platform Expo and React Native MVP for discovering and connecting with family members. Each profile includes a photo, personality type, ambition, hobbies, and a family-connection action.
 
 ## Features
 
-- Seven predefined profiles
-- Scrollable card list
-- Personality-specific badge colors and emojis
+- Search by name, personality, ambition, or hobby
+- Filter the family directory by personality type
+- Profile details modal
+- In-app "wave" connection action
+- Responsive family card grid
 - Platform-specific card shadows
 - Runs on Android, iOS, and web
 
