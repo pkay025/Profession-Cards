@@ -63,110 +63,144 @@ export default function ProCard({
 
     return (
         <View style={styles.card}>
-           <View style={styles.nameCard}>
-            <Text style={styles.name}>{name}</Text>
-            <Text style={styles.likes}>❤️ {likes}</Text>
-           </View>
-
-           <Image source={image} 
-           accessibilityLabel={`${name} procard`}
-           style={styles.image}
-              resizeMode="cover"
-           />
-
-           <View style={styles.typeContainer}>
-            <View style={[styles.badge, { borderColor }]}>
-            <Text style={styles.typeText}>{type}</Text>
-            <Text style={styles.typeEmoji}>{emoji}</Text>
-            
+           <View style={styles.headerRow}>
+            <View style={styles.nameContainer}>
+              <Text style={styles.name}>{name}</Text>
             </View>
-            
+            <View style={styles.likesPill}>
+              <Text style={styles.likes}>❤️ {likes}</Text>
+            </View>
            </View>
-           <View style={styles.ambitionCard}>
-            <Text style={styles.ambitionText}>
-                Ambition: {ambition.join(", ")}</Text>
+
+           <View style={styles.imageContainer}>
+             <Image
+               source={image}
+               accessibilityLabel={`Portrait of ${name}`}
+               style={styles.image}
+               resizeMode="cover"
+             />
+             <View style={[styles.typeBadge, { borderColor }]}>
+              <Text style={styles.typeText}>{type}</Text>
+              <Text style={styles.typeEmoji}>{emoji}</Text>
+             </View>
            </View>
-              <View>
-                <Text style={styles.hobbiesText}>
-                    Hobbies: {hobbies.join(", ")}
-                </Text>
+
+           <View style={styles.details}>
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Ambition</Text>
+                <Text style={styles.detailText}>{ambition.join(", ")}</Text>
               </View>
+              <View style={styles.divider} />
+              <View style={styles.detailRow}>
+                <Text style={styles.detailLabel}>Hobbies</Text>
+                <Text style={styles.detailText}>{hobbies.join(", ")}</Text>
+              </View>
+           </View>
         </View>
     );
 }
 
 const styles = StyleSheet.create({
     card: {
-      backgroundColor: '#fff',
-      borderRadius: 16,
-      borderWidth: 2,
-      padding: 16,
-      margin: 10,
+      backgroundColor: "#FFFFFF",
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: "#E6ECF5",
+      overflow: "hidden",
       ...Platform.select({
         ios: {
-          shadowOffset: { width: 2, height: 2 },
-          shadowColor: "#333",
+          shadowOffset: { width: 0, height: 8 },
+          shadowColor: "#64748B",
           shadowOpacity: 0.3,
-          shadowRadius: 4
+          shadowRadius: 14
         },
         android: {
-          elevation: 5
+          elevation: 4
         },
+        web: {
+          boxShadow: "0 10px 30px rgba(100, 116, 139, 0.16)"
+        }
       }),
     },
-    nameCard: {
+    headerRow: {
       flexDirection: "row",
+      alignItems: "center",
       justifyContent: "space-between",
-      width: "100%",
-      marginBottom: 32
+      paddingHorizontal: 18,
+      paddingVertical: 16
+    },
+    nameContainer: {
+      flexShrink: 1,
+      paddingRight: 12
     },
     name: {
-      fontSize: 30,
-      fontWeight: "bold"
+      color: "#172033",
+      fontSize: 24,
+      fontWeight: "800"
+    },
+    likesPill: {
+      backgroundColor: "#FFF1F2",
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 7
     },
     likes: {
-      fontSize: 22
+      color: "#BE123C",
+      fontSize: 14,
+      fontWeight: "700"
+    },
+    imageContainer: {
+      position: "relative"
     },
     image: {
       width: "100%",
-      height: 300,
-      marginBottom: 16,
-      borderRadius: 15
+      height: 280,
+      backgroundColor: "#E2E8F0"
     },
-    typeContainer: {
+    typeBadge: {
+      position: "absolute",
+      right: 12,
+      bottom: 12,
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
-      marginBottom: 40
-    },
-    badge: {
-      flexDirection: "row",
-      alignItems: "center",
-      paddingVertical: 6,
+      backgroundColor: "rgba(255, 255, 255, 0.96)",
+      paddingVertical: 7,
       paddingHorizontal: 12,
-      borderRadius: 20,
-      borderWidth: 4
+      borderRadius: 999,
+      borderWidth: 2
     },
     typeEmoji: {
-      fontSize: 30,
-      marginRight: 12
+      fontSize: 20,
+      marginLeft: 6
     },
     typeText: {
-      fontSize: 22,
-      fontWeight: "bold"
+      color: "#172033",
+      fontSize: 15,
+      fontWeight: "800"
     },
-    ambitionCard: {
-      marginBottom: 8
+    details: {
+      paddingHorizontal: 18,
+      paddingVertical: 16
     },
-    ambitionText: {
-      fontSize: 22,
-      fontWeight: "bold"
+    detailRow: {
+      gap: 4
     },
-    hobbiesCard: {
-      marginBottom: 8
+    detailLabel: {
+      color: "#94A3B8",
+      fontSize: 12,
+      fontWeight: "800",
+      letterSpacing: 0.8,
+      textTransform: "uppercase"
     },
-    hobbiesText: {
-      fontSize: 22,
-      fontWeight: "bold"
+    detailText: {
+      color: "#334155",
+      fontSize: 16,
+      fontWeight: "600",
+      lineHeight: 23
+    },
+    divider: {
+      height: 1,
+      backgroundColor: "#EDF2F7",
+      marginVertical: 12
     },
   });
