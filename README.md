@@ -1,113 +1,80 @@
 # Family Network
 
-Family Network is a cross-platform Expo and React Native MVP for discovering and connecting with family members. Each profile includes a photo, personality type, ambition, hobbies, and a family-connection action.
+Family Network is an Expo app for discovering and connecting with relatives. Members sign in by email, create a private family space or join one, maintain a profile, search and filter relatives, and send persistent waves.
 
 ## Features
 
-- Search by name, personality, ambition, or hobby
-- Filter the family directory by personality type
-- Profile details modal
-- In-app "wave" connection action
-- Responsive family card grid
-- Platform-specific card shadows
-- Runs on Android, iOS, and web
+- Email magic-link authentication
+- Private family spaces enforced with Supabase Row Level Security
+- Family profiles, directory search, and personality filters
+- Persistent wave connections
+- Profile details and editing
+- Responsive layout for Android, iOS, and web
 
 ## Tech Stack
 
-- [Expo](https://expo.dev/) 52
-- [React](https://react.dev/) 18
-- [React Native](https://reactnative.dev/) 0.76
-- React Native Web
+- Expo 52, React 18, React Native 0.76
+- Supabase Auth and Postgres
+- `expo-secure-store` for native session storage; browser local storage on web
 
-## Prerequisites
+## Set Up Supabase
 
-- Node.js 18 or newer
-- npm
-- For mobile testing:
-  - Android Studio and an Android emulator, or
-  - Xcode and an iOS simulator on macOS, or
-  - Expo Go on a physical device
+1. Create a Supabase project.
+2. In the Supabase SQL Editor, run [`supabase/migrations/20261230000000_family_network.sql`](supabase/migrations/20261230000000_family_network.sql).
+3. In **Authentication → URL Configuration**, add your web development and deployment URLs, plus the native redirect `familynetwork://auth/callback`.
+4. Configure the Supabase email template and SMTP settings for magic-link delivery. Use a production SMTP provider before inviting family members.
+5. Copy `.env.example` to `.env.local` and fill in your project URL and anon/publishable key:
 
-## Getting Started
-
-1. Clone the repository and enter the project directory:
-
-   ```bash
-   git clone https://github.com/pkay025/Profession-Cards.git
-   cd Profession-Cards
+   ```dotenv
+   EXPO_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-publishable-key
    ```
 
-2. Install dependencies:
+   The publishable/anon key is intended for client apps. **Never put a Supabase `service_role` or secret key in the app or any `EXPO_PUBLIC_` variable.**
 
-   ```bash
-   npm install
+## Add a Family Member
+
+1. The family member signs in once with their email link. This creates an auth account, but does not grant access to any existing family data.
+2. In the Supabase SQL Editor, look up the user's auth ID and your family's ID:
+
+   ```sql
+   select id, email from auth.users where email = 'relative@example.com';
+   select id, name from public.family_spaces;
    ```
 
-3. Start the Expo development server:
+3. Add the member to the intended family using those IDs:
 
-   ```bash
-   npm start
+   ```sql
+   insert into public.family_memberships (family_id, user_id, role)
+   values ('FAMILY_UUID', 'USER_UUID', 'member');
    ```
 
-4. Open the app using one of these options:
+   The database creates a starter profile automatically. The member can then edit it in the app. Only family members can read that family's profiles; clients cannot add themselves to a family.
 
-   - Press `a` for Android
-   - Press `i` for iOS
-   - Press `w` for web
-   - Scan the QR code with Expo Go
+## Run Locally
 
-## Platform Commands
+Requirements: Node.js 18 or newer and npm.
 
 ```bash
-npm run android  # Start the Android app
-npm run ios      # Start the iOS app
-npm run web      # Start the web app
+npm install
+npm start
 ```
+
+Then press `a` for Android, `i` for iOS, or `w` for web. For native magic-link callbacks, install and launch a development build with the configured `familynetwork` scheme; Expo Go does not support custom app schemes reliably.
 
 ## Project Structure
 
 ```text
 .
-├── App.js                 # Profile data and card list
+├── App.js                            # Authentication, family directory, and profile flows
 ├── components/
-│   └── ProCard.js         # Reusable profile card component
-├── assets/                # Profile photos and app icons
-├── app.json               # Expo app configuration
-├── index.js               # Expo entry point
-└── package.json           # Dependencies and scripts
+│   ├── ProfileEditor.js              # Member profile form
+│   ├── ProCard.js                    # Reusable family profile card
+│   └── SignInScreen.js               # Email magic-link sign-in
+├── lib/supabase.js                   # Supabase client and session storage
+├── supabase/migrations/              # Database schema, RLS policies, and RPCs
+├── app.json                          # Expo configuration and app link scheme
+└── .env.example                      # Local Supabase configuration template
 ```
 
-## Adding or Editing Profiles
-
-Profiles are configured in `App.js`. Add a data object and render another `ProCard` instance:
-
-```jsx
-const ProfileData = {
-  name: "Profile Name",
-  image: require("./assets/profile.jpeg"),
-  type: "Friendly",
-  likes: 600,
-  ambition: ["To become a professional"],
-  hobbies: ["Reading", "Listening to music"]
-};
-
-<ProCard {...ProfileData} />
-```
-
-Place new images in `assets/` and update the matching `require(...)` path. `ambition` and `hobbies` accept arrays and are displayed as comma-separated lists.
-
-## Personality Types
-
-Each personality type has a badge border color and emoji:
-
-| Type | Badge |
-| --- | --- |
-| Caring | Pink with a heart |
-| Friendly | Gold with a smile |
-| Optimistic | Green with a rainbow |
-| Passionate | Red with fire |
-| Generous | Cyan with a gift |
-| Kind | Orange with a hug |
-| Hopeful | Blue with a star |
-
-Unknown types use a black border and question-mark emoji.
+The app requires a configured Supabase project and the SQL migration. Without those settings it displays setup instructions rather than loading sample family data.

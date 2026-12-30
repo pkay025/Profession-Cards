@@ -61,6 +61,7 @@ export default function ProCard({
     hobbies,
     relationship,
     hasWaved,
+    canWave = true,
     onView,
     onWave
 }) {
@@ -72,18 +73,26 @@ export default function ProCard({
             <View style={styles.nameContainer}>
               <Text style={styles.name}>{name}</Text>
             </View>
-            <View style={styles.likesPill}>
-              <Text style={styles.likes}>❤️ {likes}</Text>
-            </View>
+            {Number.isFinite(likes) ? (
+              <View style={styles.likesPill}>
+                <Text style={styles.likes}>❤️ {likes}</Text>
+              </View>
+            ) : null}
            </View>
 
            <View style={styles.imageContainer}>
-             <Image
-               source={image}
-               accessibilityLabel={`Portrait of ${name}`}
-               style={styles.image}
-               resizeMode="cover"
-             />
+             {image ? (
+               <Image
+                 source={image}
+                 accessibilityLabel={`Portrait of ${name}`}
+                 style={styles.image}
+                 resizeMode="cover"
+               />
+             ) : (
+               <View accessibilityLabel={`${name} profile placeholder`} style={styles.imagePlaceholder}>
+                 <Text style={styles.initials}>{name.slice(0, 1).toUpperCase()}</Text>
+               </View>
+             )}
              <View style={[styles.typeBadge, { borderColor }]}>
               <Text style={styles.typeText}>{type}</Text>
               <Text style={styles.typeEmoji}>{emoji}</Text>
@@ -110,16 +119,18 @@ export default function ProCard({
                   >
                     <Text style={styles.viewButtonText}>View profile</Text>
                   </Pressable>
-                  <Pressable
-                    style={[styles.waveButton, hasWaved && styles.wavedButton]}
-                    onPress={onWave}
-                    accessibilityRole="button"
-                    accessibilityLabel={hasWaved ? `Remove wave to ${name}` : `Wave to ${name}`}
-                  >
-                    <Text style={[styles.waveButtonText, hasWaved && styles.wavedButtonText]}>
-                      {hasWaved ? "Wave sent" : "Wave"}
-                    </Text>
-                  </Pressable>
+                  {canWave ? (
+                    <Pressable
+                      style={[styles.waveButton, hasWaved && styles.wavedButton]}
+                      onPress={onWave}
+                      accessibilityRole="button"
+                      accessibilityLabel={hasWaved ? `Remove wave to ${name}` : `Wave to ${name}`}
+                    >
+                      <Text style={[styles.waveButtonText, hasWaved && styles.wavedButtonText]}>
+                        {hasWaved ? "Wave sent" : "Wave"}
+                      </Text>
+                    </Pressable>
+                  ) : null}
                 </View>
               )}
            </View>
@@ -183,6 +194,18 @@ const styles = StyleSheet.create({
       width: "100%",
       height: 280,
       backgroundColor: "#E2E8F0"
+    },
+    imagePlaceholder: {
+      width: "100%",
+      height: 180,
+      alignItems: "center",
+      justifyContent: "center",
+      backgroundColor: "#EAF0FA"
+    },
+    initials: {
+      color: "#64748B",
+      fontSize: 56,
+      fontWeight: "800"
     },
     typeBadge: {
       position: "absolute",
